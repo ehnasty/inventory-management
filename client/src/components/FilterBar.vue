@@ -102,28 +102,63 @@ export default {
 
 <style scoped>
 .filters-bar {
-  background: #f8fafc;
-  border-bottom: 1px solid #e2e8f0;
-  padding: 0.75rem 0;
+  background: var(--color-bg);
+  border-bottom: 1px solid var(--color-border);
+  padding: var(--space-3) 0;
   position: sticky;
-  top: 70px;
-  z-index: 90;
+  /* The bar now lives inside the content column, so it sticks to the viewport top
+     (it used to offset by the 70px header). On mobile the sticky top bar sits above it. */
+  top: 0;
+  z-index: var(--z-sticky);
 }
 
+/* Page width and padding come from the shell, so only horizontal padding is set here */
 .filters-container {
-  max-width: 1600px;
-  margin: 0 auto;
-  padding: 0 2rem;
+  padding: 0 var(--content-padding);
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: var(--space-4);
 }
 
 .filters-grid {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 1rem;
+  gap: var(--space-3) var(--space-4);
   flex: 1;
+}
+
+@media (max-width: 768px) {
+  /* Four filters in a sticky bar ate ~190px of a phone screen, so the bar scrolls away on mobile
+     and the filters sit in a compact two-column grid. */
+  .filters-bar {
+    position: static;
+  }
+
+  .filters-container {
+    align-items: flex-start;
+  }
+
+  .filters-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2) var(--space-3);
+  }
+
+  .filter-group {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-1);
+  }
+
+  .filter-group label {
+    text-align: left;
+  }
+
+  .filter-select {
+    width: 100%;
+    min-width: 0;
+  }
 }
 
 .filter-group {
