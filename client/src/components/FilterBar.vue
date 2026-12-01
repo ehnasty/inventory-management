@@ -129,8 +129,35 @@ export default {
 }
 
 @media (max-width: 768px) {
+  /* Four filters in a sticky bar ate ~190px of a phone screen, so the bar scrolls away on mobile
+     and the filters sit in a compact two-column grid. */
   .filters-bar {
-    top: var(--topbar-h);
+    position: static;
+  }
+
+  .filters-container {
+    align-items: flex-start;
+  }
+
+  .filters-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2) var(--space-3);
+  }
+
+  .filter-group {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-1);
+  }
+
+  .filter-group label {
+    text-align: left;
+  }
+
+  .filter-select {
+    width: 100%;
+    min-width: 0;
   }
 }
 
