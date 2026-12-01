@@ -19,7 +19,8 @@
     <div v-if="drawerOpen" class="drawer-backdrop" @click="drawerOpen = false"></div>
 
     <AppSidebar
-      v-model:collapsed="collapsed"
+      :collapsed="collapsed"
+      @update:collapsed="onToggleCollapsed"
       :drawer-open="drawerOpen"
       @close="drawerOpen = false"
       @show-profile-details="showProfileDetails = true"
@@ -77,23 +78,39 @@ export default {
     const route = useRoute()
 
     // Sidebar collapse state. Storage can throw (private windows, blocked cookies),
-    // so every access is wrapped and falls back to expanded.
+    // so every access is wrapped. Returns null when there is no saved preference.
     const COLLAPSE_KEY = 'sidebar-collapsed'
-    const readCollapsed = () => {
+    const readSaved = () => {
       try {
-        return localStorage.getItem(COLLAPSE_KEY) === '1'
+        const raw = localStorage.getItem(COLLAPSE_KEY)
+        return raw === '1' ? true : raw === '0' ? false : null
       } catch (err) {
-        return false
+        return null
       }
     }
-    const collapsed = ref(readCollapsed())
-    watch(collapsed, (value) => {
+
+    // At <=1100px the sidebar defaults to the icon rail. (<=768px uses the drawer, where
+    // the collapsed flag has no visual effect.)
+    const tabletQuery = typeof window !== 'undefined' ? window.matchMedia('(max-width: 1100px)') : null
+    const savedPref = readSaved()
+    // A saved preference always wins; otherwise derive the default from the viewport width
+    let followViewport = savedPref === null
+    const collapsed = ref(savedPref !== null ? savedPref : !!(tabletQuery && tabletQuery.matches))
+
+    const onTabletChange = (event) => {
+      // Only auto-follow while the user has never made an explicit choice
+      if (followViewport) collapsed.value = event.matches
+    }
+
+    const onToggleCollapsed = (value) => {
+      collapsed.value = value
+      followViewport = false
       try {
         localStorage.setItem(COLLAPSE_KEY, value ? '1' : '0')
       } catch (err) {
         // Persisting is best-effort only
       }
-    })
+    }
 
     const drawerOpen = ref(false)
 
@@ -187,17 +204,20 @@ export default {
       loadTasks()
       window.addEventListener('keydown', onKeydown)
       if (mobileQuery) mobileQuery.addEventListener('change', onBreakpointChange)
+      if (tabletQuery) tabletQuery.addEventListener('change', onTabletChange)
     })
 
     onBeforeUnmount(() => {
       window.removeEventListener('keydown', onKeydown)
       if (mobileQuery) mobileQuery.removeEventListener('change', onBreakpointChange)
+      if (tabletQuery) tabletQuery.removeEventListener('change', onTabletChange)
       document.body.style.overflow = ''
     })
 
     return {
       t,
       collapsed,
+      onToggleCollapsed,
       drawerOpen,
       showProfileDetails,
       showTasks,
